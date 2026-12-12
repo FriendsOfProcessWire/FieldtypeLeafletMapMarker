@@ -17,21 +17,39 @@ input[readonly="readonly"], input[readonly] {
 	margin-bottom: 0.8em;
 }
 
+/* search field with a small magnifier button inside, on the left */
+.InputfieldLeafletMapMarkerInfo {
+	margin: 0.2em 0 0.4em;
+}
+
 .InputfieldLeafletMapMarkerSearchRow {
-	display: flex;
-	gap: 0.5em;
-	align-items: stretch;
+	position: relative;
 }
 
 .InputfieldLeafletMapMarker .InputfieldLeafletMapMarkerSearchRow input[type=text] {
-	flex: 1 1 auto;
-	width: auto;
-	min-width: 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding-left: 2.2em !important; /* admin themes set the input padding */
 }
 
 .InputfieldLeafletMapMarkerSearchButton {
-	flex: 0 0 auto;
-	white-space: nowrap;
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 2.2em;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.InputfieldLeafletMapMarkerSearchButton:hover,
+.InputfieldLeafletMapMarkerSearchButton:focus-visible {
+	opacity: 1;
 }
 
 .InputfieldLeafletMapMarkerMessage {

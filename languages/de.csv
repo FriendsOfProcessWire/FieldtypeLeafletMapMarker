@@ -4,7 +4,8 @@ Latitude,Breitengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMap
 Longitude,Längengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,9b4dabc50f0b8ccba1c8981831abdad8
 Zoom,Zoom,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,4252b72e6ebcd4d4b4c2e46a786f03d2
 Search,Suchen,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,13348442cc6a27032d2b4aa28b75a5d3
-"Search for an address or place, e.g. ""Main Street, Springfield"", or paste coordinates like 53.2109, 14.4038","Adresse oder Ort suchen, z. B. „Hauptstraße, Musterstadt“, oder Koordinaten einfügen, z. B. 53.2109, 14.4038",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,07ad02a73623475edc9fc537aeeafb12
+Address or place,Adresse oder Ort,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,ccdbf9470b1fad62f025fdf463289ba7
+"Enter an address or place, e.g. ""Main Street, Springfield"", or paste coordinates like 53.2109, 14.4038.","Geben Sie eine Adresse oder einen Ort ein, z. B. „Hauptstraße, Musterstadt“, oder fügen Sie Koordinaten ein, z. B. 53.2109, 14.4038.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,bb56e94ea7d52186cb413ebcb17f55e3
 Click on the map or drag the marker to fine-tune the location.,"Klicken Sie in die Karte oder ziehen Sie die Markierung, um den Ort genau festzulegen.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,167a93787968bb3a591cf92b8b15ff7d
 Searching…,Suche läuft …,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,1f682bf76b60e5ababda381d4fe0685b
 Suggestions – click a place to see it on the map. Enter searches more thoroughly.,"Vorschläge – klicken Sie auf einen Ort, um ihn auf der Karte zu sehen. Mit Enter suchen Sie gründlicher.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,972da25bfea8f3597daf08cb573c773a

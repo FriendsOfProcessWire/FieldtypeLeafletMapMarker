@@ -113,7 +113,8 @@ class InputfieldLeafletMapMarker extends Inputfield {
             'lng' => $this->_('Longitude'),
             'zoom' => $this->_('Zoom'),
             'search' => $this->_('Search'),
-            'placeholder' => $this->_('Search for an address or place, e.g. "Main Street, Springfield", or paste coordinates like 53.2109, 14.4038'),
+            'placeholder' => $this->_('Address or place'),
+            'info' => $this->_('Enter an address or place, e.g. "Main Street, Springfield", or paste coordinates like 53.2109, 14.4038.'),
             'mapHint' => $this->_('Click on the map or drag the marker to fine-tune the location.'),
         );
         // texts for the address search in InputfieldLeafletMapMarker.js
@@ -141,9 +142,10 @@ class InputfieldLeafletMapMarker extends Inputfield {
 
             <div class='InputfieldLeafletMapMarkerAddress'>
             <label for='{$id}'><strong>$labels[addr]</strong></label>
+            <p class='description InputfieldLeafletMapMarkerInfo' id='_{$id}_info'>$labels[info]</p>
             <div class='InputfieldLeafletMapMarkerSearchRow'>
-            <input type='text' id='{$id}' name='{$name}' value='{$address}' placeholder='$labels[placeholder]' autocomplete='off' />
-            <button type='button' class='ui-button ui-state-default InputfieldLeafletMapMarkerSearchButton'><i class='fa fa-search'></i> $labels[search]</button>
+            <button type='button' class='InputfieldLeafletMapMarkerSearchButton' title='$labels[search]' aria-label='$labels[search]'><i class='fa fa-search' aria-hidden='true'></i></button>
+            <input type='text' id='{$id}' name='{$name}' value='{$address}' placeholder='$labels[placeholder]' autocomplete='off' aria-describedby='_{$id}_info' />
             </div>
             <div class='InputfieldLeafletMapMarkerMessage' role='status' aria-live='polite' hidden></div>
             <ul class='InputfieldLeafletMapMarkerResults' hidden></ul>
