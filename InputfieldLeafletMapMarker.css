@@ -11,10 +11,143 @@ input[readonly="readonly"], input[readonly] {
 	display: none;
 }
 
+/* address search: full width row above latitude, longitude and zoom */
 .InputfieldLeafletMapMarkerAddress {
-	float: left;
-	width: 70%;
-	padding-right: 2%;
+	clear: both;
+	margin-bottom: 0.8em;
+}
+
+/* search field with a small magnifier button inside, on the left */
+.InputfieldLeafletMapMarkerInfo {
+	margin: 0.2em 0 0.4em;
+}
+
+.InputfieldLeafletMapMarkerSearchRow {
+	position: relative;
+}
+
+.InputfieldLeafletMapMarker .InputfieldLeafletMapMarkerSearchRow input[type=text] {
+	width: 100%;
+	box-sizing: border-box;
+	padding-left: 2.2em !important; /* admin themes set the input padding */
+}
+
+.InputfieldLeafletMapMarkerSearchButton {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 2.2em;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.InputfieldLeafletMapMarkerSearchButton:hover,
+.InputfieldLeafletMapMarkerSearchButton:focus-visible {
+	opacity: 1;
+}
+
+.InputfieldLeafletMapMarkerMessage {
+	margin: 0.5em 0 0;
+}
+
+.InputfieldLeafletMapMarkerMessageError {
+	color: var(--pw-error-color, #c0392b);
+}
+
+.InputfieldLeafletMapMarkerResults {
+	list-style: none;
+	margin: 0.4em 0 0;
+	padding: 0;
+	border: 1px solid var(--pw-border-color, #ddd);
+	border-radius: 4px;
+	max-height: 16em;
+	overflow-y: auto;
+}
+
+.InputfieldLeafletMapMarkerResults li {
+	margin: 0;
+	padding: 0;
+}
+
+.InputfieldLeafletMapMarkerResults li + li {
+	border-top: 1px solid var(--pw-border-color, #ddd);
+}
+
+.InputfieldLeafletMapMarkerResult {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 0.5em 0.75em;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.InputfieldLeafletMapMarkerResult:hover,
+.InputfieldLeafletMapMarkerResult:focus-visible {
+	background: var(--pw-muted-background, rgba(0, 0, 0, 0.06));
+	outline: none;
+	text-decoration: underline;
+}
+
+/* coordinates behind each result */
+.InputfieldLeafletMapMarkerResultCoords {
+	white-space: nowrap;
+	opacity: 0.6;
+	font-size: 0.9em;
+	font-weight: normal;
+}
+
+/* result shown on the map (preview) */
+.InputfieldLeafletMapMarkerResultActive {
+	background: var(--pw-muted-background, rgba(0, 0, 0, 0.06));
+	box-shadow: inset 4px 0 0 #e03131;
+}
+
+.InputfieldLeafletMapMarkerResultActive .InputfieldLeafletMapMarkerResult {
+	font-weight: bold;
+	text-decoration: none;
+}
+
+/* red circle on the map for the previewed result */
+.InputfieldLeafletMapMarkerPreview {
+	box-sizing: border-box;
+	border: 3px solid #e03131;
+	border-radius: 50%;
+	background: rgba(224, 49, 49, 0.3);
+	box-shadow: 0 0 0 2px #fff;
+}
+
+.InputfieldLeafletMapMarkerResults .InputfieldLeafletMapMarkerApply {
+	margin: 0 0.75em 0.6em;
+}
+
+.InputfieldLeafletMapMarkerResults .InputfieldLeafletMapMarkerApply[hidden] {
+	display: none;
+}
+
+/* latitude, longitude and zoom: collapsed, opened on demand */
+.InputfieldLeafletMapMarkerCoords {
+	display: flow-root;
+	clear: both;
+	margin: 0 0 0.8em;
+}
+
+.InputfieldLeafletMapMarkerCoords > summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.InputfieldLeafletMapMarkerCoords > .description {
+	margin: 0.3em 0 0.5em;
 }
 
 .InputfieldLeafletMapMarkerToggle {
@@ -39,16 +172,22 @@ input[readonly="readonly"], input[readonly] {
 }
 
 .InputfieldLeafletMapMarkerMap {
+	clear: both;
 	width: 100%;
 	height: 300px;
 }
 
-@media only screen and (min-width: 768px) {
+.InputfieldLeafletMapMarkerMapHint {
+	margin-top: 0.4em;
+}
 
-	.InputfieldLeafletMapMarkerAddress {
-		width: 38%;
-		padding-right: 1%;
-	}
+/* arrows in all directions: the map can be moved (a click sets the marker, see the hint below the map) */
+.InputfieldLeafletMapMarkerMap.leaflet-container,
+.leaflet-dragging .InputfieldLeafletMapMarkerMap.leaflet-container {
+	cursor: move;
+}
+
+@media only screen and (min-width: 768px) {
 
 	.InputfieldLeafletMapMarkerToggle {
 		width: 2%;
@@ -63,13 +202,13 @@ input[readonly="readonly"], input[readonly] {
 
 	.InputfieldLeafletMapMarkerLat,
 	.InputfieldLeafletMapMarkerLng {
-		width: 23%;
+		width: 44%;
 		padding-right: 1%;
 	}
 
 	.InputfieldLeafletMapMarkerZoom {
 		float: left;
-		width: 9.5%;
+		width: 10%;
 	}
 
 }
