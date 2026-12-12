@@ -181,9 +181,10 @@ input[readonly="readonly"], input[readonly] {
 	margin-top: 0.4em;
 }
 
-/* a click on the map sets the marker */
-.InputfieldLeafletMapMarkerMap.leaflet-container {
-	cursor: crosshair;
+/* arrows in all directions: the map can be moved (a click sets the marker, see the hint below the map) */
+.InputfieldLeafletMapMarkerMap.leaflet-container,
+.leaflet-dragging .InputfieldLeafletMapMarkerMap.leaflet-container {
+	cursor: move;
 }
 
 @media only screen and (min-width: 768px) {
