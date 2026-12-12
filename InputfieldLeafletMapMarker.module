@@ -116,16 +116,16 @@ class InputfieldLeafletMapMarker extends Inputfield {
             'zoom' => $this->_('Zoom'),
             'search' => $this->_('Search'),
             'placeholder' => $this->_('Address or place'),
-            'info' => $this->_('Type an address or place and choose a suggestion. Press Enter for a more thorough search.'),
-            'coords' => $this->_('Enter coordinates'),
-            'coordsInfo' => $this->_('For example from Google Maps (right-click on the place). Both values can also be pasted into the address field, e.g. 53.2109, 14.4038.'),
+            'info' => $this->_('Type an address or place and choose a suggestion. If none fits, press Enter for a second search that also finds similar places.'),
+            'coords' => $this->_('Or enter the coordinates directly'),
+            'coordsInfo' => $this->_('You can find coordinates in Google Maps, for example: right-click on the place and click the numbers at the top of the menu to copy them. Paste them into the address field (e.g. 53.2109, 14.4038) or enter latitude and longitude separately.'),
             'mapHint' => $this->_('Or click on the map or drag the marker to set the place exactly.'),
         );
         // texts for the address search in InputfieldLeafletMapMarker.js
         $i18n = array(
             'searching' => $this->_('Searching…'),
             'suggestions' => $this->_('Suggestions – click one to see it on the map:'),
-            'noSuggestions' => $this->_('No suggestions. Press Enter for a more thorough search.'),
+            'noSuggestions' => $this->_('No suggestions. Press Enter for a second search that also finds similar places.'),
             'choose' => $this->_('Search results – click one to see it on the map:'),
             'similar' => $this->_('No exact match. Similar places – click one to see it on the map:'),
             'noResults' => $this->_('Nothing found. Enter only a street and the town (without house number), enter coordinates or click on the map.'),
