@@ -59,11 +59,9 @@ class InputfieldLeafletMapMarker extends Inputfield {
         $assetPath = $this->config->urls->$class;
 
         $this->config->styles->add(($this->config->https ? 'https' : 'http') . '://unpkg.com/leaflet@0.7.7/dist/leaflet.css');
-        $this->config->styles->add($assetPath . 'Control.Geocoder.css');
         //$this->config->styles->add($this->config->urls->$class . 'InputfieldLeafletMapMarker.css');
         $this->config->scripts->add(($this->config->https ? 'https' : 'http') . '://unpkg.com/leaflet@0.7.7/dist/leaflet.js');
         $this->config->scripts->add($assetPath . 'assets/leaflet-providers/leaflet-providers.js');
-        $this->config->scripts->add($assetPath . 'Control.Geocoder.js');
 
         $this->set('defaultProvider', 'OpenStreetMap.Mapnik');
 

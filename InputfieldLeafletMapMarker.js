@@ -139,9 +139,6 @@ var InputfieldLeafletMapMarker = {
         var map = L.map(mapElement).setView([lat, lng], options.zoom);
         L.tileLayer.provider(provider).addTo(map);
 
-        // the search control on the map (magnifier) stays available
-        var geocoder = L.Control.geocoder({ placeholder: '' }).addTo(map);
-
         var marker = L.marker([lat, lng], { draggable: options.draggable }).addTo(map);
         var previewMarker = null; // shows a result before it is applied
 
@@ -400,19 +397,6 @@ var InputfieldLeafletMapMarker = {
             setLocation([lat, lng], 13);
             reverseGeocode();
         });
-
-        // search control on the map (magnifier)
-        geocoder.markGeocode = function(result) {
-            clearResults();
-            marker.setLatLng(result.center);
-            map.fitBounds(result.bbox);
-            $lat.val(result.center.lat);
-            $lng.val(result.center.lng);
-            committedAddress = result.name;
-            $addr.val(result.name);
-            $addrJS.val(result.name);
-            $raw.val(JSON.stringify(result.properties));
-        };
 
         marker.on('dragend', function() {
             clearResults();
