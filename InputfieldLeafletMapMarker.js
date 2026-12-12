@@ -1,11 +1,15 @@
 /**
  * Display a Leaflet Map and pinpoint a location for InputfieldLeafletMapMarker
  *
- * Address search: the address input is a search field. Results of the Nominatim search are always shown
- * as a list to choose from (also a single result), duplicates are merged. Coordinates like
- * "53.2109, 14.4038" (e.g. copied from Google Maps) are taken directly. If nothing is found for an
- * input with several streets ("Street A / Street B 12345 Town") or a postcode, simpler variants are
- * tried. Clicking on the map moves the marker.
+ * Address search: the address input is a search field.
+ * - While typing, suggestions are shown (Photon, search-as-you-type; Nominatim does not allow autocomplete).
+ * - Enter or the search button runs a full Nominatim search. If nothing is found for an input with several
+ *   streets ("Street A / Street B 12345 Town") or a postcode, simpler variants are tried.
+ * - Results are always listed to choose from (also a single result), duplicates are merged.
+ * - A click on a result (or the arrow keys) previews it on the map; "Use this place" (or Enter, or a
+ *   double-click) applies it. Escape closes the list and keeps the current location and address.
+ * - Coordinates like "53.2109, 14.4038" (e.g. copied from Google Maps) are taken directly.
+ * - Clicking on the map moves the marker.
  *
  */
 
@@ -17,15 +21,24 @@ var InputfieldLeafletMapMarker = {
         center: null
     },
 
-    // https://operations.osmfoundation.org/policies/nominatim/ - max. 1 request per second
+    // https://operations.osmfoundation.org/policies/nominatim/ - max. 1 request per second, no autocomplete
     nominatimUrl: 'https://nominatim.openstreetmap.org/',
     lastRequest: 0,
+
+    // https://photon.komoot.io - search-as-you-type on OpenStreetMap data (fair use)
+    photonUrl: 'https://photon.komoot.io/api/',
+    photonLanguages: ['de', 'en', 'fr'],
+    suggestDelay: 350,
+    suggestMinLength: 3,
+
+    language: function() {
+        return document.documentElement.lang || navigator.language || 'en';
+    },
 
     // fetch JSON from Nominatim, at most one request per second
     nominatim: function(endpoint, params) {
         var self = this;
-        var lang = document.documentElement.lang || navigator.language || 'en';
-        params = $.extend({ format: 'jsonv2', addressdetails: 1, 'accept-language': lang }, params);
+        params = $.extend({ format: 'jsonv2', addressdetails: 1, 'accept-language': self.language() }, params);
         var wait = Math.max(0, self.lastRequest + 1100 - Date.now());
         self.lastRequest = Date.now() + wait;
         return new Promise(function(resolve) { setTimeout(resolve, wait); }).then(function() {
@@ -34,6 +47,52 @@ var InputfieldLeafletMapMarker = {
             if(!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();
         });
+    },
+
+    // suggestions from Photon, places near the map center first
+    photon: function(query, center, signal) {
+        var self = this;
+        var params = { q: query, limit: 8, lat: center.lat.toFixed(4), lon: center.lng.toFixed(4) };
+        var lang = self.language().slice(0, 2).toLowerCase();
+        if(self.photonLanguages.indexOf(lang) > -1) params.lang = lang;
+        return fetch(self.photonUrl + '?' + $.param(params), { signal: signal }).then(function(response) {
+            if(!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        }).then(function(data) {
+            return (data.features || []).map(self.fromPhoton);
+        });
+    },
+
+    // common result format: { lat, lon, label, bounds: [[south, west], [north, east]] or null, raw }
+    fromNominatim: function(r) {
+        var bb = r.boundingbox;
+        return {
+            lat: parseFloat(r.lat),
+            lon: parseFloat(r.lon),
+            label: r.display_name,
+            bounds: bb ? [[parseFloat(bb[0]), parseFloat(bb[2])], [parseFloat(bb[1]), parseFloat(bb[3])]] : null,
+            raw: r
+        };
+    },
+
+    fromPhoton: function(f) {
+        var p = f.properties || {};
+        var parts = [];
+        var add = function(s) { s = $.trim(s || ''); if(s && parts.indexOf(s) < 0) parts.push(s); };
+        add(p.name);
+        add([p.street, p.housenumber].join(' '));
+        add([p.postcode, p.city || p.town || p.village || p.district].join(' '));
+        add(p.county);
+        add(p.state);
+        add(p.country);
+        var e = p.extent; // [west, north, east, south]
+        return {
+            lat: f.geometry.coordinates[1],
+            lon: f.geometry.coordinates[0],
+            label: parts.join(', '),
+            bounds: e ? [[e[3], e[0]], [e[1], e[2]]] : null,
+            raw: f
+        };
     },
 
     // "53.2109, 14.4038", "53.2109 14.4038" or "53,2109; 14,4038" -> [lat, lng] or null
@@ -84,6 +143,7 @@ var InputfieldLeafletMapMarker = {
         var geocoder = L.Control.geocoder({ placeholder: '' }).addTo(map);
 
         var marker = L.marker([lat, lng], { draggable: options.draggable }).addTo(map);
+        var previewMarker = null; // shows a result before it is applied
 
         var $map = $('#' + mapId);
         var i18n = $map.data('i18n') || {};
@@ -98,6 +158,13 @@ var InputfieldLeafletMapMarker = {
         var $results = $address.find(".InputfieldLeafletMapMarkerResults");
         var $zoom = $map.siblings(".InputfieldLeafletMapMarkerZoom").find("input[type=number]");
 
+        var items = [];       // results currently listed
+        var active = -1;      // index of the previewed result
+        var suggestTimer = null;
+        var suggestAbort = null;
+        var suggestSeq = 0;
+        var committedAddress = $addr.val(); // address of the current marker position
+
         $lat.val(marker.getLatLng().lat);
         $lng.val(marker.getLatLng().lng);
         $zoom.val(map.getZoom());
@@ -107,8 +174,22 @@ var InputfieldLeafletMapMarker = {
             $message.text(text).toggleClass('InputfieldLeafletMapMarkerMessageError', !!isError).removeAttr('hidden');
         }
 
+        function removePreview() {
+            if(previewMarker) { map.removeLayer(previewMarker); previewMarker = null; }
+        }
+
         function clearResults() {
+            items = [];
+            active = -1;
+            removePreview();
             $results.attr('hidden', true).empty();
+        }
+
+        // stop pending suggestions (a newer input or a full search replaces them)
+        function cancelSuggest() {
+            clearTimeout(suggestTimer);
+            suggestSeq++;
+            if(suggestAbort) { suggestAbort.abort(); suggestAbort = null; }
         }
 
         // fill in the address (and the raw data) for the marker position
@@ -116,6 +197,7 @@ var InputfieldLeafletMapMarker = {
             var pos = marker.getLatLng();
             self.nominatim('reverse', { lat: pos.lat, lon: pos.lng, zoom: 18 }).then(function(r) {
                 if(r && r.display_name) {
+                    committedAddress = r.display_name;
                     $addr.val(r.display_name);
                     $addrJS.val(r.display_name);
                     $raw.val(JSON.stringify(r));
@@ -123,21 +205,65 @@ var InputfieldLeafletMapMarker = {
             }).catch(function() { /* address stays as it is */ });
         }
 
-        // move the marker and update the inputs
-        function setLocation(latlng, zoomTo) {
-            marker.setLatLng(latlng);
-            var z = Math.max(map.getZoom(), zoomTo || 0);
-            map.setView(marker.getLatLng(), z);
+        function updateInputs() {
             $lat.val(marker.getLatLng().lat);
             $lng.val(marker.getLatLng().lng);
             $zoom.val(map.getZoom());
         }
 
-        function applyResult(r) {
-            setLocation([parseFloat(r.lat), parseFloat(r.lon)], 16);
-            $addr.val(r.display_name);
-            $addrJS.val(r.display_name); // the PHP geocoder does not need to run again
-            $raw.val(JSON.stringify(r));
+        // move the marker and update the inputs
+        function setLocation(latlng, zoomTo) {
+            marker.setLatLng(latlng);
+            var z = Math.max(map.getZoom(), zoomTo || 0);
+            map.setView(marker.getLatLng(), z);
+            updateInputs();
+        }
+
+        // show a result on the map, the field values stay as they are
+        function preview(index) {
+            if(index < 0 || index >= items.length) return;
+            active = index;
+            var item = items[index];
+            var latlng = L.latLng(item.lat, item.lon);
+            if(!previewMarker) {
+                // an HTML icon (not an SVG path): admin themes may style SVG elements
+                previewMarker = L.marker(latlng, {
+                    icon: L.divIcon({ className: 'InputfieldLeafletMapMarkerPreview', iconSize: [26, 26], iconAnchor: [13, 13] }),
+                    clickable: false,
+                    keyboard: false,
+                    zIndexOffset: 1000
+                }).addTo(map);
+            } else {
+                previewMarker.setLatLng(latlng);
+            }
+            // streets and places are shown completely, single points closely
+            var bounds = item.bounds ? L.latLngBounds(item.bounds) : null;
+            if(bounds && !bounds.getNorthEast().equals(bounds.getSouthWest())) {
+                map.fitBounds(bounds.extend(latlng), { padding: [30, 30], maxZoom: 17 });
+            } else {
+                map.setView(latlng, 16);
+            }
+            $results.children().each(function(i) {
+                var isActive = i === index;
+                $(this).toggleClass('InputfieldLeafletMapMarkerResultActive', isActive)
+                    .find('.InputfieldLeafletMapMarkerResult').attr('aria-pressed', isActive ? 'true' : 'false');
+                $(this).find('.InputfieldLeafletMapMarkerApply').prop('hidden', !isActive);
+            });
+            var li = $results.children().get(index);
+            if(li && li.scrollIntoView) li.scrollIntoView({ block: 'nearest' });
+            message(i18n.previewHint);
+        }
+
+        function applyResult(index) {
+            var item = items[index];
+            if(!item) return;
+            if(active !== index) preview(index); // show the place as in the preview
+            marker.setLatLng([item.lat, item.lon]);
+            updateInputs();
+            committedAddress = item.label;
+            $addr.val(item.label);
+            $addrJS.val(item.label); // the PHP geocoder does not need to run again
+            $raw.val(JSON.stringify(item.raw));
             clearResults();
             message(i18n.applied);
         }
@@ -145,23 +271,52 @@ var InputfieldLeafletMapMarker = {
         function showResults(results, label) {
             // merge duplicates (e.g. several segments of the same street)
             var seen = {};
-            results = results.filter(function(r) {
-                if(seen[r.display_name]) return false;
-                seen[r.display_name] = true;
+            items = results.filter(function(r) {
+                if(!r.label || seen[r.label]) return false;
+                seen[r.label] = true;
                 return true;
             });
+            active = -1;
+            removePreview();
             $results.empty();
-            results.forEach(function(r) {
-                var $button = $("<button type='button' class='InputfieldLeafletMapMarkerResult'></button>").text(r.display_name);
-                $button.on('click', function() { applyResult(r); });
-                $results.append($('<li></li>').append($button));
+            if(!items.length) { $results.attr('hidden', true); return; }
+            items.forEach(function(r, i) {
+                var $button = $("<button type='button' class='InputfieldLeafletMapMarkerResult' aria-pressed='false'></button>").text(r.label);
+                $button.on('click', function() { preview(i); });
+                $button.on('dblclick', function() { applyResult(i); });
+                var $apply = $("<button type='button' class='ui-button ui-state-default InputfieldLeafletMapMarkerApply' hidden></button>")
+                    .text(i18n.apply)
+                    .on('click', function() { applyResult(i); });
+                $results.append($('<li></li>').append($button, $apply));
             });
             message(label);
             $results.removeAttr('hidden');
         }
 
+        // suggestions while typing
+        function suggest() {
+            var query = $.trim($addr.val());
+            cancelSuggest();
+            if(query.length < self.suggestMinLength || self.parseCoordinates(query)) {
+                clearResults();
+                message('');
+                return;
+            }
+            var seq = suggestSeq;
+            suggestTimer = setTimeout(function() {
+                suggestAbort = window.AbortController ? new AbortController() : null;
+                self.photon(query, map.getCenter(), suggestAbort ? suggestAbort.signal : undefined).then(function(results) {
+                    if(seq !== suggestSeq) return; // outdated
+                    if(results.length) showResults(results, i18n.suggestions);
+                    else { clearResults(); message(i18n.noSuggestions); }
+                }).catch(function() { /* Enter still runs the full search */ });
+            }, self.suggestDelay);
+        }
+
+        // full search (Enter or search button)
         function search() {
             var query = $.trim($addr.val());
+            cancelSuggest();
             clearResults();
             if(!query) return;
 
@@ -173,9 +328,11 @@ var InputfieldLeafletMapMarker = {
                 return;
             }
 
+            var seq = suggestSeq;
             message(i18n.searching);
             self.nominatim('search', { q: query, limit: 8 }).then(function(results) {
-                if(results.length) return showResults(results, i18n.choose);
+                if(seq !== suggestSeq) return; // the input changed meanwhile
+                if(results.length) return showResults(results.map(self.fromNominatim), i18n.choose);
                 // nothing found: try simpler variants and show what they find
                 var variants = self.queryVariants(query);
                 var found = [];
@@ -185,21 +342,46 @@ var InputfieldLeafletMapMarker = {
                         return self.nominatim('search', { q: variant, limit: 5 }).then(function(r) { found = found.concat(r); });
                     });
                 }, Promise.resolve()).then(function() {
-                    if(found.length) showResults(found, i18n.similar);
+                    if(seq !== suggestSeq) return;
+                    if(found.length) showResults(found.map(self.fromNominatim), i18n.similar);
                     else message(i18n.noResults, true);
                 });
             }).catch(function() {
-                message(i18n.error, true);
+                if(seq === suggestSeq) message(i18n.error, true);
             });
         }
 
-        // Enter in the address field searches instead of submitting the page form
+        // close the list, keep the current location and its address
+        function cancel() {
+            cancelSuggest();
+            $addr.val(committedAddress);
+            var hadPreview = !!previewMarker;
+            clearResults();
+            message('');
+            if(hadPreview) map.setView(marker.getLatLng(), Math.max(parseInt($zoom.val()) || 0, 13));
+        }
+
+        $addr.on('input', suggest);
+
         $addr.on('keydown', function(event) {
-            if(event.key === 'Enter' || event.keyCode === 13) {
+            var key = event.key;
+            if(key === 'ArrowDown' || key === 'ArrowUp') {
+                if(!items.length) return;
                 event.preventDefault();
-                search();
+                var next = key === 'ArrowDown' ? active + 1 : active - 1;
+                if(next < 0) next = items.length - 1;
+                if(next >= items.length) next = 0;
+                preview(next);
+            } else if(key === 'Enter' || event.keyCode === 13) {
+                // Enter never submits the page form: apply the previewed result or search
+                event.preventDefault();
+                if(active > -1) applyResult(active);
+                else search();
+            } else if(key === 'Escape' || key === 'Esc') {
+                if(items.length || previewMarker || $addr.val() !== committedAddress) { event.preventDefault(); cancel(); }
             }
         });
+
         $searchButton.on('click', function(event) {
             event.preventDefault();
             search();
@@ -221,16 +403,20 @@ var InputfieldLeafletMapMarker = {
 
         // search control on the map (magnifier)
         geocoder.markGeocode = function(result) {
+            clearResults();
             marker.setLatLng(result.center);
             map.fitBounds(result.bbox);
             $lat.val(result.center.lat);
             $lng.val(result.center.lng);
+            committedAddress = result.name;
             $addr.val(result.name);
             $addrJS.val(result.name);
             $raw.val(JSON.stringify(result.properties));
         };
 
         marker.on('dragend', function() {
+            clearResults();
+            message('');
             var result = marker.getLatLng();
             $lat.val(result.lat).trigger('change.custom');
             $lng.val(result.lng).trigger('change.custom');
@@ -246,7 +432,8 @@ var InputfieldLeafletMapMarker = {
         });
 
         map.on('zoomend', function() {
-            $zoom.val(map.getZoom());
+            // while a result is previewed the zoom input keeps the value of the marker
+            if(!previewMarker) $zoom.val(map.getZoom());
         });
 
         // Get closed wrappers around the map.

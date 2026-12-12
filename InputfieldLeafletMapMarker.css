@@ -80,6 +80,34 @@ input[readonly="readonly"], input[readonly] {
 	text-decoration: underline;
 }
 
+/* result shown on the map (preview) */
+.InputfieldLeafletMapMarkerResultActive {
+	background: var(--pw-muted-background, rgba(0, 0, 0, 0.06));
+	box-shadow: inset 4px 0 0 #d9480f;
+}
+
+.InputfieldLeafletMapMarkerResultActive .InputfieldLeafletMapMarkerResult {
+	font-weight: bold;
+	text-decoration: none;
+}
+
+/* orange circle on the map for the previewed result */
+.InputfieldLeafletMapMarkerPreview {
+	box-sizing: border-box;
+	border: 3px solid #d9480f;
+	border-radius: 50%;
+	background: rgba(255, 146, 43, 0.35);
+	box-shadow: 0 0 0 2px #fff;
+}
+
+.InputfieldLeafletMapMarkerResults .InputfieldLeafletMapMarkerApply {
+	margin: 0 0.75em 0.6em;
+}
+
+.InputfieldLeafletMapMarkerResults .InputfieldLeafletMapMarkerApply[hidden] {
+	display: none;
+}
+
 .InputfieldLeafletMapMarkerToggle {
 	float: left;
 	width: 28%;
