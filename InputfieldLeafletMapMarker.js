@@ -9,6 +9,7 @@
  * - A click on a result (or the arrow keys) previews it on the map; "Use this place" (or Enter, or a
  *   double-click) applies it. Escape closes the list and keeps the current location and address.
  * - Coordinates like "53.2109, 14.4038" (e.g. copied from Google Maps) are taken directly.
+ * - Focus selects the whole address, so typing replaces it.
  * - Clicking on the map moves the marker.
  *
  */
@@ -402,6 +403,19 @@ var InputfieldLeafletMapMarker = {
         }
 
         $addr.on('input', suggest);
+
+        // focus selects the whole address: typing replaces it, a click by mistake keeps it
+        var selectOnMouseup = false;
+        $addr.on('focus', function() {
+            var el = this;
+            el.select();
+            selectOnMouseup = true;
+        });
+        $addr.on('mouseup', function(event) {
+            // Safari and Chrome remove the selection on the mouseup of the focusing click
+            if(selectOnMouseup) { event.preventDefault(); selectOnMouseup = false; }
+        });
+        $addr.on('blur', function() { selectOnMouseup = false; });
 
         $addr.on('keydown', function(event) {
             var key = event.key;
