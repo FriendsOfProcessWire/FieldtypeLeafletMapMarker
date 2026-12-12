@@ -1,0 +1,32 @@
+original,translated,file,hash
+Address,Adresse,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,dd7bf230fde8d4836917806aff6a6b27
+Latitude,Breitengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,3b0eb7469ba9c95f3a05c4cef1f6aac4
+Longitude,Längengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,9b4dabc50f0b8ccba1c8981831abdad8
+Zoom,Zoom,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,4252b72e6ebcd4d4b4c2e46a786f03d2
+Search,Suchen,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,13348442cc6a27032d2b4aa28b75a5d3
+"Search for an address or place, e.g. ""Main Street, Springfield"", or paste coordinates like 53.2109, 14.4038","Adresse oder Ort suchen, z. B. „Hauptstraße, Musterstadt“, oder Koordinaten einfügen, z. B. 53.2109, 14.4038",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,07ad02a73623475edc9fc537aeeafb12
+Click on the map or drag the marker to fine-tune the location.,"Klicken Sie in die Karte oder ziehen Sie die Markierung, um den Ort genau festzulegen.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,167a93787968bb3a591cf92b8b15ff7d
+Searching…,Suche läuft …,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,1f682bf76b60e5ababda381d4fe0685b
+Please choose the matching place:,Bitte wählen Sie den passenden Ort:,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,0d1ecb06d54617a6bf38c43f135879a2
+No exact match. Similar places:,Keine genaue Übereinstimmung. Ähnliche Orte:,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,b0fef094de7d2d7e8d69f63a00fc14df
+"Nothing found. Tip: enter only one street and the town (without house number), paste coordinates from Google Maps (right-click on the place) or click on the map.","Nichts gefunden. Tipp: Geben Sie nur eine Straße und den Ort ein (ohne Hausnummer), fügen Sie Koordinaten aus Google Maps ein (Rechtsklick auf den Ort) oder klicken Sie in die Karte.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,03ae03510dff1dbfedece10c29f3bf78
+The address search is not available at the moment. Please paste coordinates or click on the map.,Die Adresssuche ist gerade nicht erreichbar. Bitte fügen Sie Koordinaten ein oder klicken Sie in die Karte.,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,a9a6ef396b2ab5606ba7f25062cbffd3
+Location set. Please check the marker on the map and save the page.,Ort übernommen. Bitte prüfen Sie die Markierung auf der Karte und speichern Sie die Seite.,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,b5009508cd72fc04f0fabe7e9e512f2b
+Default Address,Standardadresse,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,3f84f2b44d5dfbb94a4ab73cafd77fdd
+This will be geocoded to become the starting point of the map.,Daraus wird der Startpunkt der Karte ermittelt.,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,80b830cf2f8e4d13500b0516083f29d8
+"When modifying the default address, please make the Latitude and Longitude fields below blank, which will force the system to geocode your new address.","Wenn Sie die Standardadresse ändern, leeren Sie bitte die Felder Breitengrad und Längengrad darunter. Dann wird die neue Adresse in Koordinaten umgerechnet.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,df302916b5705665e09390b09baf54e2
+Geocoded your default address. Please hit save once again to commit the new default latitude and longitude.,"Die Standardadresse wurde in Koordinaten umgerechnet. Bitte speichern Sie noch einmal, um den neuen Breiten- und Längengrad zu übernehmen.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,88e471a8f43ac47ccbd14da0f8378a91
+Default Latitude,Standard-Breitengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,d7189c434a4672bc4be1b077b527d40d
+Default Longitude,Standard-Längengrad,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,7efdb53f0b5ed6031c52f4e72f52348a
+Default Map Type,Standard-Kartentyp,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,f71c91b7da2496c2a02a5f18d0e985a6
+Hybrid,Hybrid,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,fb1b6e23a3767d2a31ef7899e6dd3f1e
+Road Map,Straßenkarte,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,40be43aca96bb198df1d735293dc50b9
+Satellite,Satellit,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,c2b5e73361a4bf9d26a73413d0abee5e
+Map Height (in pixels),Kartenhöhe (in Pixel),site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,4001defc085d5daf907c1a95fa0c38bd
+Default Zoom,Standard-Zoom,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,30c4513b55190a2875d6180b79798d20
+Enter a value between 1 and 18.,Geben Sie einen Wert zwischen 1 und 18 ein.,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,1d76856a23b8e685216991b48fa41b79
+Default Map Tile Provider,Standard-Kartenanbieter,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,db928f44c6680fdaca6d19f0964c26ba
+"Select the provider name, standard is 'OpenStreetMap.Mapnik'","Wählen Sie den Namen des Anbieters, Standard ist „OpenStreetMap.Mapnik“.",site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,f03a3b7958907b424a36bb63c3c703eb
+You can see the tiles for different providers at [http://leaflet-extras.github.io/leaflet-providers/preview/](http://leaflet-extras.github.io/leaflet-providers/preview/),Die Kartenkacheln der verschiedenen Anbieter sehen Sie unter [http://leaflet-extras.github.io/leaflet-providers/preview/](http://leaflet-extras.github.io/leaflet-providers/preview/),site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,565cc20981157694e093b98b63c86885
+API Notes,Hinweise zur API,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,87f83506dee160df49b8d3ca189246af
+You can access individual values from this field using the following from your template files:,Auf einzelne Werte dieses Felds greifen Sie in Ihren Template-Dateien so zu:,site/modules/FieldtypeLeafletMapMarker/InputfieldLeafletMapMarker.module,4000a84d8cfcaa12226370c3ede2941b

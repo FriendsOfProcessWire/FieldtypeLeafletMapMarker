@@ -24,7 +24,7 @@ class InputfieldLeafletMapMarker extends Inputfield {
     public static function getModuleInfo() {
         return array(
             'title' => 'Leaflet Map Marker',
-            'version' => '3.0.4',
+            'version' => '3.0.5',
             'summary' => "Provides input for the LeafletMapMarker Fieldtype",
             'requires' => 'ProcessWire>=3.0.0, FieldtypeLeafletMapMarker',
             'icon' => 'map-marker',
@@ -113,22 +113,41 @@ class InputfieldLeafletMapMarker extends Inputfield {
             'addr' => $this->_('Address'),
             'lat' => $this->_('Latitude'),
             'lng' => $this->_('Longitude'),
-            'zoom' => $this->_('Zoom')
+            'zoom' => $this->_('Zoom'),
+            'search' => $this->_('Search'),
+            'placeholder' => $this->_('Search for an address or place, e.g. "Main Street, Springfield", or paste coordinates like 53.2109, 14.4038'),
+            'mapHint' => $this->_('Click on the map or drag the marker to fine-tune the location.'),
         );
+        // texts for the address search in InputfieldLeafletMapMarker.js
+        $i18n = array(
+            'searching' => $this->_('Searching…'),
+            'choose' => $this->_('Please choose the matching place:'),
+            'similar' => $this->_('No exact match. Similar places:'),
+            'noResults' => $this->_('Nothing found. Tip: enter only one street and the town (without house number), paste coordinates from Google Maps (right-click on the place) or click on the map.'),
+            'error' => $this->_('The address search is not available at the moment. Please paste coordinates or click on the map.'),
+            'applied' => $this->_('Location set. Please check the marker on the map and save the page.'),
+        );
+        // $this->_() returns entity-encoded text: labels go into the markup as they are, the texts for the
+        // script are decoded first (they are inserted with .text())
+        foreach($i18n as $k => $v) $i18n[$k] = htmlspecialchars_decode($v, ENT_QUOTES);
+        $i18nAttr = htmlspecialchars(json_encode($i18n), ENT_QUOTES, 'UTF-8');
+        $raw = htmlspecialchars((string) $marker->raw, ENT_QUOTES, 'UTF-8');
         
         $out = <<< _OUT
 
             <span></span>
 
-            <p class='InputfieldLeafletMapMarkerAddress'>
-            <label>
-            <strong>$labels[addr]</strong>
-            <br />
-            <input readonly type='text' id='{$id}' name='{$name}' value='{$address}'  /><br />
-            </label>
+            <div class='InputfieldLeafletMapMarkerAddress'>
+            <label for='{$id}'><strong>$labels[addr]</strong></label>
+            <div class='InputfieldLeafletMapMarkerSearchRow'>
+            <input type='text' id='{$id}' name='{$name}' value='{$address}' placeholder='$labels[placeholder]' autocomplete='off' />
+            <button type='button' class='ui-button ui-state-default InputfieldLeafletMapMarkerSearchButton'><i class='fa fa-search'></i> $labels[search]</button>
+            </div>
+            <div class='InputfieldLeafletMapMarkerMessage' role='status' aria-live='polite' hidden></div>
+            <ul class='InputfieldLeafletMapMarkerResults' hidden></ul>
             <input type='hidden' id='_{$name}_js_geocode_address' name='_{$name}_js_geocode_address' value='' />
-            <input type='hidden' id='_{$id}_raw' name='_{$name}_raw' value='{$marker->raw}' />
-            </p>
+            <input type='hidden' id='_{$id}_raw' name='_{$name}_raw' value='{$raw}' />
+            </div>
 
 
             <p class='InputfieldLeafletMapMarkerLat'>
@@ -160,9 +179,11 @@ _OUT;
             "data-lat='$marker->lat' " .
             "data-lng='$marker->lng' " .
             "data-zoom='$marker->zoom' " .
-            "data-type='$mapType'" .
-            "data-provider='$provider'>" .
-            "</div>";
+            "data-type='$mapType' " .
+            "data-provider='$provider' " .
+            "data-i18n='$i18nAttr'>" .
+            "</div>" .
+            "<p class='detail InputfieldLeafletMapMarkerMapHint'>$labels[mapHint]</p>";
 
         //$this->notes = $marker->statusString;
 

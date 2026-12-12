@@ -11,10 +11,73 @@ input[readonly="readonly"], input[readonly] {
 	display: none;
 }
 
+/* address search: full width row above latitude, longitude and zoom */
 .InputfieldLeafletMapMarkerAddress {
-	float: left;
-	width: 70%;
-	padding-right: 2%;
+	clear: both;
+	margin-bottom: 0.8em;
+}
+
+.InputfieldLeafletMapMarkerSearchRow {
+	display: flex;
+	gap: 0.5em;
+	align-items: stretch;
+}
+
+.InputfieldLeafletMapMarker .InputfieldLeafletMapMarkerSearchRow input[type=text] {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+}
+
+.InputfieldLeafletMapMarkerSearchButton {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.InputfieldLeafletMapMarkerMessage {
+	margin: 0.5em 0 0;
+}
+
+.InputfieldLeafletMapMarkerMessageError {
+	color: var(--pw-error-color, #c0392b);
+}
+
+.InputfieldLeafletMapMarkerResults {
+	list-style: none;
+	margin: 0.4em 0 0;
+	padding: 0;
+	border: 1px solid var(--pw-border-color, #ddd);
+	border-radius: 4px;
+	max-height: 16em;
+	overflow-y: auto;
+}
+
+.InputfieldLeafletMapMarkerResults li {
+	margin: 0;
+	padding: 0;
+}
+
+.InputfieldLeafletMapMarkerResults li + li {
+	border-top: 1px solid var(--pw-border-color, #ddd);
+}
+
+.InputfieldLeafletMapMarkerResult {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 0.5em 0.75em;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.InputfieldLeafletMapMarkerResult:hover,
+.InputfieldLeafletMapMarkerResult:focus-visible {
+	background: var(--pw-muted-background, rgba(0, 0, 0, 0.06));
+	outline: none;
+	text-decoration: underline;
 }
 
 .InputfieldLeafletMapMarkerToggle {
@@ -39,16 +102,21 @@ input[readonly="readonly"], input[readonly] {
 }
 
 .InputfieldLeafletMapMarkerMap {
+	clear: both;
 	width: 100%;
 	height: 300px;
 }
 
-@media only screen and (min-width: 768px) {
+.InputfieldLeafletMapMarkerMapHint {
+	margin-top: 0.4em;
+}
 
-	.InputfieldLeafletMapMarkerAddress {
-		width: 38%;
-		padding-right: 1%;
-	}
+/* a click on the map sets the marker */
+.InputfieldLeafletMapMarkerMap.leaflet-container {
+	cursor: crosshair;
+}
+
+@media only screen and (min-width: 768px) {
 
 	.InputfieldLeafletMapMarkerToggle {
 		width: 2%;
@@ -63,13 +131,13 @@ input[readonly="readonly"], input[readonly] {
 
 	.InputfieldLeafletMapMarkerLat,
 	.InputfieldLeafletMapMarkerLng {
-		width: 23%;
+		width: 44%;
 		padding-right: 1%;
 	}
 
 	.InputfieldLeafletMapMarkerZoom {
 		float: left;
-		width: 9.5%;
+		width: 10%;
 	}
 
 }
