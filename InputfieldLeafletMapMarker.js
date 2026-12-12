@@ -187,6 +187,7 @@ var InputfieldLeafletMapMarker = {
         var suggestAbort = null;
         var suggestSeq = 0;
         var committedAddress = $addr.val(); // address of the current marker position
+        var committedZoom = map.getZoom();   // zoom before a preview, restored by Escape
 
         $lat.val(marker.getLatLng().lat);
         $lng.val(marker.getLatLng().lng);
@@ -397,7 +398,7 @@ var InputfieldLeafletMapMarker = {
             var hadPreview = !!previewMarker;
             clearResults();
             message('');
-            if(hadPreview) map.setView(marker.getLatLng(), Math.max(parseInt($zoom.val()) || 0, 13));
+            if(hadPreview) map.setView(marker.getLatLng(), committedZoom);
         }
 
         $addr.on('input', suggest);
@@ -457,9 +458,29 @@ var InputfieldLeafletMapMarker = {
             reverseGeocode();
         });
 
+        // the zoom input always shows the zoom of the map as it is seen
         map.on('zoomend', function() {
-            // while a result is previewed the zoom input keeps the value of the marker
-            if(!previewMarker) $zoom.val(map.getZoom());
+            $zoom.val(map.getZoom());
+            if(!previewMarker) committedZoom = map.getZoom();
+        });
+
+        // Safari (macOS trackpad pinch) sends gesture events instead of wheel events, which Leaflet 0.7
+        // does not handle: without this the whole page is zoomed instead of the map
+        var gestureZoom = null, gestureTarget = null;
+        mapElement.addEventListener('gesturestart', function(e) { e.preventDefault(); gestureZoom = gestureTarget = map.getZoom(); });
+        mapElement.addEventListener('gesturechange', function(e) {
+            e.preventDefault();
+            if(gestureZoom === null || !e.scale) return;
+            gestureTarget = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(gestureZoom + Math.log(e.scale) / Math.LN2)));
+            if(gestureTarget !== map.getZoom()) map.setZoom(gestureTarget);
+        });
+        mapElement.addEventListener('gestureend', function(e) {
+            e.preventDefault();
+            // steps during a running zoom animation are skipped by Leaflet: apply the final zoom afterwards
+            var target = gestureTarget;
+            gestureZoom = gestureTarget = null;
+            if(target === null) return;
+            setTimeout(function() { if(target !== map.getZoom()) map.setZoom(target); }, 300);
         });
 
         // Get closed wrappers around the map.
