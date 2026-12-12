@@ -98,10 +98,18 @@ input[readonly="readonly"], input[readonly] {
 	text-decoration: underline;
 }
 
+/* coordinates behind each result */
+.InputfieldLeafletMapMarkerResultCoords {
+	white-space: nowrap;
+	opacity: 0.6;
+	font-size: 0.9em;
+	font-weight: normal;
+}
+
 /* result shown on the map (preview) */
 .InputfieldLeafletMapMarkerResultActive {
 	background: var(--pw-muted-background, rgba(0, 0, 0, 0.06));
-	box-shadow: inset 4px 0 0 #d9480f;
+	box-shadow: inset 4px 0 0 #e03131;
 }
 
 .InputfieldLeafletMapMarkerResultActive .InputfieldLeafletMapMarkerResult {
@@ -109,12 +117,12 @@ input[readonly="readonly"], input[readonly] {
 	text-decoration: none;
 }
 
-/* orange circle on the map for the previewed result */
+/* red circle on the map for the previewed result */
 .InputfieldLeafletMapMarkerPreview {
 	box-sizing: border-box;
-	border: 3px solid #d9480f;
+	border: 3px solid #e03131;
 	border-radius: 50%;
-	background: rgba(255, 146, 43, 0.35);
+	background: rgba(224, 49, 49, 0.3);
 	box-shadow: 0 0 0 2px #fff;
 }
 
@@ -124,6 +132,22 @@ input[readonly="readonly"], input[readonly] {
 
 .InputfieldLeafletMapMarkerResults .InputfieldLeafletMapMarkerApply[hidden] {
 	display: none;
+}
+
+/* latitude, longitude and zoom: collapsed, opened on demand */
+.InputfieldLeafletMapMarkerCoords {
+	display: flow-root;
+	clear: both;
+	margin: 0 0 0.8em;
+}
+
+.InputfieldLeafletMapMarkerCoords > summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.InputfieldLeafletMapMarkerCoords > .description {
+	margin: 0.3em 0 0.5em;
 }
 
 .InputfieldLeafletMapMarkerToggle {

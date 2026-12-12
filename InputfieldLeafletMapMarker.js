@@ -50,26 +50,53 @@ var InputfieldLeafletMapMarker = {
     },
 
     // suggestions from Photon, places near the map center first
-    photon: function(query, center, signal) {
+    photon: function(query, center, countries, signal) {
         var self = this;
-        var params = { q: query, limit: 8, lat: center.lat.toFixed(4), lon: center.lng.toFixed(4) };
+        // Photon has no country parameter: ask for more and filter here
+        var params = { q: query, limit: countries.length ? 20 : 8, lat: center.lat.toFixed(4), lon: center.lng.toFixed(4) };
         var lang = self.language().slice(0, 2).toLowerCase();
         if(self.photonLanguages.indexOf(lang) > -1) params.lang = lang;
         return fetch(self.photonUrl + '?' + $.param(params), { signal: signal }).then(function(response) {
             if(!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();
         }).then(function(data) {
-            return (data.features || []).map(self.fromPhoton);
+            return (data.features || []).filter(function(f) {
+                return !countries.length || countries.indexOf(String((f.properties || {}).countrycode).toLowerCase()) > -1;
+            }).slice(0, 8).map(self.fromPhoton);
         });
     },
 
-    // common result format: { lat, lon, label, bounds: [[south, west], [north, east]] or null, raw }
+    // label in the same format for both services: name, street, "postcode town", county, state, country
+    label: function(a) {
+        var parts = [];
+        // skip parts already contained in the label (e.g. a bus stop "Town, Main Street" on "Main Street")
+        var add = function(s) {
+            s = $.trim(s || '');
+            if(s && !parts.some(function(p) { return p.indexOf(s) > -1; })) parts.push(s);
+        };
+        add(a.name);
+        add([a.street, a.housenumber].join(' '));
+        add([a.postcode, a.town].join(' '));
+        add(a.county);
+        add(a.state);
+        add(a.country);
+        return parts.join(', ');
+    },
+
+    // common result format: { lat, lon, label, postcode, bounds: [[south, west], [north, east]] or null, raw }
     fromNominatim: function(r) {
+        var a = r.address || {};
         var bb = r.boundingbox;
+        var town = a.city || a.town || a.village || a.municipality || a.hamlet || a.suburb;
+        var street = a.road || a.pedestrian || a.footway || a.path || a.track;
         return {
             lat: parseFloat(r.lat),
             lon: parseFloat(r.lon),
-            label: r.display_name,
+            label: r.address ? InputfieldLeafletMapMarker.label({
+                name: r.name, street: street, housenumber: a.house_number, postcode: a.postcode,
+                town: town, county: a.county, state: a.state, country: a.country
+            }) : r.display_name,
+            postcode: a.postcode || '',
             bounds: bb ? [[parseFloat(bb[0]), parseFloat(bb[2])], [parseFloat(bb[1]), parseFloat(bb[3])]] : null,
             raw: r
         };
@@ -77,19 +104,15 @@ var InputfieldLeafletMapMarker = {
 
     fromPhoton: function(f) {
         var p = f.properties || {};
-        var parts = [];
-        var add = function(s) { s = $.trim(s || ''); if(s && parts.indexOf(s) < 0) parts.push(s); };
-        add(p.name);
-        add([p.street, p.housenumber].join(' '));
-        add([p.postcode, p.city || p.town || p.village || p.district].join(' '));
-        add(p.county);
-        add(p.state);
-        add(p.country);
         var e = p.extent; // [west, north, east, south]
         return {
             lat: f.geometry.coordinates[1],
             lon: f.geometry.coordinates[0],
-            label: parts.join(', '),
+            label: InputfieldLeafletMapMarker.label({
+                name: p.name, street: p.street, housenumber: p.housenumber, postcode: p.postcode,
+                town: p.city || p.town || p.village || p.district, county: p.county, state: p.state, country: p.country
+            }),
+            postcode: p.postcode || '',
             bounds: e ? [[e[3], e[0]], [e[1], e[2]]] : null,
             raw: f
         };
@@ -144,16 +167,19 @@ var InputfieldLeafletMapMarker = {
 
         var $map = $('#' + mapId);
         var i18n = $map.data('i18n') || {};
-        var $lat = $map.siblings(".InputfieldLeafletMapMarkerLat").find("input[type=text]");
-        var $lng = $map.siblings(".InputfieldLeafletMapMarkerLng").find("input[type=text]");
-        var $address = $map.siblings(".InputfieldLeafletMapMarkerAddress");
+        var $wrap = $map.parent();
+        var countries = String($map.attr('data-countries') || '').split(',').filter(function(c) { return c.length; });
+        var sortByPostcode = $map.attr('data-sort-postcode') === '1';
+        var $lat = $wrap.find(".InputfieldLeafletMapMarkerLat input[type=text]");
+        var $lng = $wrap.find(".InputfieldLeafletMapMarkerLng input[type=text]");
+        var $address = $wrap.find(".InputfieldLeafletMapMarkerAddress");
         var $addr = $address.find("input[type=text]");
         var $addrJS = $address.find("input[name$=_js_geocode_address]");
         var $raw = $address.find("input[name$=_raw]");
         var $searchButton = $address.find(".InputfieldLeafletMapMarkerSearchButton");
         var $message = $address.find(".InputfieldLeafletMapMarkerMessage");
         var $results = $address.find(".InputfieldLeafletMapMarkerResults");
-        var $zoom = $map.siblings(".InputfieldLeafletMapMarkerZoom").find("input[type=number]");
+        var $zoom = $wrap.find(".InputfieldLeafletMapMarkerZoom input[type=number]");
 
         var items = [];       // results currently listed
         var active = -1;      // index of the previewed result
@@ -273,12 +299,23 @@ var InputfieldLeafletMapMarker = {
                 seen[r.label] = true;
                 return true;
             });
+            if(sortByPostcode) {
+                // places without postcode (towns, regions) last; same postcode keeps the order of relevance
+                items = items.map(function(r, i) { return { r: r, i: i }; }).sort(function(a, b) {
+                    var pa = a.r.postcode, pb = b.r.postcode;
+                    if(pa && !pb) return -1;
+                    if(!pa && pb) return 1;
+                    if(pa !== pb) return pa < pb ? -1 : 1;
+                    return a.i - b.i;
+                }).map(function(x) { return x.r; });
+            }
             active = -1;
             removePreview();
             $results.empty();
             if(!items.length) { $results.attr('hidden', true); return; }
             items.forEach(function(r, i) {
                 var $button = $("<button type='button' class='InputfieldLeafletMapMarkerResult' aria-pressed='false'></button>").text(r.label);
+                $button.append(' ', $("<span class='InputfieldLeafletMapMarkerResultCoords'></span>").text(r.lat.toFixed(5) + ', ' + r.lon.toFixed(5)));
                 $button.on('click', function() { preview(i); });
                 $button.on('dblclick', function() { applyResult(i); });
                 var $apply = $("<button type='button' class='ui-button ui-state-default InputfieldLeafletMapMarkerApply' hidden></button>")
@@ -302,12 +339,17 @@ var InputfieldLeafletMapMarker = {
             var seq = suggestSeq;
             suggestTimer = setTimeout(function() {
                 suggestAbort = window.AbortController ? new AbortController() : null;
-                self.photon(query, map.getCenter(), suggestAbort ? suggestAbort.signal : undefined).then(function(results) {
+                self.photon(query, map.getCenter(), countries, suggestAbort ? suggestAbort.signal : undefined).then(function(results) {
                     if(seq !== suggestSeq) return; // outdated
                     if(results.length) showResults(results, i18n.suggestions);
                     else { clearResults(); message(i18n.noSuggestions); }
                 }).catch(function() { /* Enter still runs the full search */ });
             }, self.suggestDelay);
+        }
+
+        function searchParams(params) {
+            if(countries.length) params.countrycodes = countries.join(',');
+            return params;
         }
 
         // full search (Enter or search button)
@@ -327,7 +369,7 @@ var InputfieldLeafletMapMarker = {
 
             var seq = suggestSeq;
             message(i18n.searching);
-            self.nominatim('search', { q: query, limit: 8 }).then(function(results) {
+            self.nominatim('search', searchParams({ q: query, limit: 8 })).then(function(results) {
                 if(seq !== suggestSeq) return; // the input changed meanwhile
                 if(results.length) return showResults(results.map(self.fromNominatim), i18n.choose);
                 // nothing found: try simpler variants and show what they find
@@ -336,7 +378,7 @@ var InputfieldLeafletMapMarker = {
                 return variants.reduce(function(chain, variant) {
                     return chain.then(function() {
                         if(found.length >= 3) return; // enough to choose from, spare the remaining requests
-                        return self.nominatim('search', { q: variant, limit: 5 }).then(function(r) { found = found.concat(r); });
+                        return self.nominatim('search', searchParams({ q: variant, limit: 5 })).then(function(r) { found = found.concat(r); });
                     });
                 }, Promise.resolve()).then(function() {
                     if(seq !== suggestSeq) return;

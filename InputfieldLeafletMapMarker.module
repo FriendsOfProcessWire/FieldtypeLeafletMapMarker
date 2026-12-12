@@ -44,6 +44,8 @@ class InputfieldLeafletMapMarker extends Inputfield {
         $this->set('defaultLat', '');
         $this->set('defaultLng', '');
         $this->set('height', 500);
+        $this->set('countryCodes', ''); // e.g. "de" or "de,at,ch": limit the address search to these countries
+        $this->set('sortByPostcode', 0); // sort the search results by postcode
         parent::__construct();
     }
 
@@ -114,22 +116,26 @@ class InputfieldLeafletMapMarker extends Inputfield {
             'zoom' => $this->_('Zoom'),
             'search' => $this->_('Search'),
             'placeholder' => $this->_('Address or place'),
-            'info' => $this->_('Enter an address or place, e.g. "Main Street, Springfield", or paste coordinates like 53.2109, 14.4038.'),
-            'mapHint' => $this->_('Click on the map or drag the marker to fine-tune the location.'),
+            'info' => $this->_('Type an address or place and choose a suggestion. Press Enter for a more thorough search.'),
+            'coords' => $this->_('Enter coordinates'),
+            'coordsInfo' => $this->_('For example from Google Maps (right-click on the place). Both values can also be pasted into the address field, e.g. 53.2109, 14.4038.'),
+            'mapHint' => $this->_('Or click on the map or drag the marker to set the place exactly.'),
         );
         // texts for the address search in InputfieldLeafletMapMarker.js
         $i18n = array(
             'searching' => $this->_('Searching…'),
-            'suggestions' => $this->_('Suggestions – click a place to see it on the map. Enter searches more thoroughly.'),
-            'noSuggestions' => $this->_('No suggestions. Press Enter or click Search for a full search.'),
-            'choose' => $this->_('Click a place to see it on the map:'),
-            'previewHint' => $this->_('Shown on the map (orange circle). Use this place or click another one.'),
+            'suggestions' => $this->_('Suggestions – click one to see it on the map:'),
+            'noSuggestions' => $this->_('No suggestions. Press Enter for a more thorough search.'),
+            'choose' => $this->_('Search results – click one to see it on the map:'),
+            'similar' => $this->_('No exact match. Similar places – click one to see it on the map:'),
+            'noResults' => $this->_('Nothing found. Enter only a street and the town (without house number), enter coordinates or click on the map.'),
+            'error' => $this->_('The address search is not available at the moment. Enter coordinates or click on the map.'),
+            'previewHint' => $this->_('The red circle shows the place on the map. Use it or click another one.'),
             'apply' => $this->_('Use this place'),
-            'similar' => $this->_('No exact match. Similar places:'),
-            'noResults' => $this->_('Nothing found. Tip: enter only one street and the town (without house number), paste coordinates from Google Maps (right-click on the place) or click on the map.'),
-            'error' => $this->_('The address search is not available at the moment. Please paste coordinates or click on the map.'),
-            'applied' => $this->_('Location set. Please check the marker on the map and save the page.'),
+            'applied' => $this->_('Place set. Check the marker and save the page.'),
         );
+        $countries = strtolower(preg_replace('/[^a-zA-Z,]/', '', (string) $this->countryCodes));
+        $sortByPostcode = $this->sortByPostcode ? 1 : 0;
         // $this->_() returns entity-encoded text: labels go into the markup as they are, the texts for the
         // script are decoded first (they are inserted with .text())
         foreach($i18n as $k => $v) $i18n[$k] = htmlspecialchars_decode($v, ENT_QUOTES);
@@ -154,6 +160,10 @@ class InputfieldLeafletMapMarker extends Inputfield {
             </div>
 
 
+            <details class='InputfieldLeafletMapMarkerCoords'>
+            <summary>$labels[coords]</summary>
+            <p class='description'>$labels[coordsInfo]</p>
+
             <p class='InputfieldLeafletMapMarkerLat'>
             <label>
             <strong>$labels[lat]</strong><br />
@@ -174,6 +184,7 @@ class InputfieldLeafletMapMarker extends Inputfield {
             <input type='number' min='0' id='_{$id}_zoom' name='_{$name}_zoom' value='{$marker->zoom}' />
             </label>
             </p>
+            </details>
 
 _OUT;
 
@@ -185,6 +196,8 @@ _OUT;
             "data-zoom='$marker->zoom' " .
             "data-type='$mapType' " .
             "data-provider='$provider' " .
+            "data-countries='$countries' " .
+            "data-sort-postcode='$sortByPostcode' " .
             "data-i18n='$i18nAttr'>" .
             "</div>" .
             "<p class='detail InputfieldLeafletMapMarkerMapHint'>$labels[mapHint]</p>";
@@ -302,6 +315,22 @@ _OUT;
         $field->columnWidth = 50;
         $inputfields->add($field);
  */
+        $field = $this->modules->get('InputfieldText');
+        $field->attr('name', 'countryCodes');
+        $field->label = $this->_('Limit the address search to countries');
+        $field->description = $this->_('Two-letter country codes separated by commas, e.g. "de" or "de,at,ch". Leave empty to search worldwide.');
+        $field->attr('value', $this->countryCodes);
+        $field->columnWidth = 50;
+        $inputfields->add($field);
+
+        $field = $this->modules->get('InputfieldCheckbox');
+        $field->attr('name', 'sortByPostcode');
+        $field->label = $this->_('Sort search results by postcode');
+        $field->attr('value', 1);
+        $field->attr('checked', $this->sortByPostcode ? 'checked' : '');
+        $field->columnWidth = 50;
+        $inputfields->add($field);
+
         $field = $this->modules->get('InputfieldInteger');
         $field->attr('name', 'height');
         $field->label = $this->_('Map Height (in pixels)');
